@@ -18,7 +18,7 @@ export function normalizeEstimate(value: ShadeEstimate): ShadeEstimate {
   const shade = value.shade?.trim().toUpperCase() ?? null;
   const suitable = value.suitable && value.referenceCardVisible && shade !== null && vitaShades.includes(shade);
   return { ...value, suitable, shade: suitable ? shade : null,
-    confidence: suitable && value.confidence !== null && Number.isFinite(value.confidence) ? Math.round(Math.max(0,Math.min(100,value.confidence))) : null,
+    confidence: suitable && value.confidence !== null && Number.isFinite(value.confidence) ? Math.round(Math.max(0,Math.min(84,value.confidence))) : null,
     evidence: value.evidence.slice(0,4).map(s=>s.slice(0,500)),
     limitations: value.limitations.slice(0,4).map(s=>s.slice(0,500)), nextStep: value.nextStep.slice(0,600) };
 }

@@ -32,7 +32,7 @@ export function AIShadeEstimate({ photo, fileName }: { photo: string; fileName: 
   }
   async function copy() { if (!result) return; try { await navigator.clipboard.writeText(estimateReportText(fileName,result)); setCopied(true); } catch { setError('Clipboard access is unavailable. Download the report instead.'); } }
   async function exportPdf() { if (!result) return; setExporting(true); try { await downloadReport(fileName,result); } catch { setError('The AI report could not be downloaded. Please try again.'); } finally { setExporting(false); } }
-  return <section className="panel mt-6" aria-labelledby="ai-heading">
+  return <section className="panel" aria-labelledby="ai-heading">
     <div className="panel-heading"><h2 id="ai-heading" className="section-title"><Sparkles size={17} className="text-teal"/>AI shade estimate</h2><span className="status-badge">AI-assisted</span></div>
     <div className="panel-body">
       <p className="text-xs leading-relaxed text-muted-foreground">Visual estimate only · Not validated colorimetry</p>
