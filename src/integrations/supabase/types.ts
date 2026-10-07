@@ -14,7 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ai_gateway_state: {
+        Row: {
+          blocked: boolean
+          message: string | null
+          model: string
+          updated_at: string
+        }
+        Insert: {
+          blocked?: boolean
+          message?: string | null
+          model: string
+          updated_at?: string
+        }
+        Update: {
+          blocked?: boolean
+          message?: string | null
+          model?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
