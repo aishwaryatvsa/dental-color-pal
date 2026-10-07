@@ -10,6 +10,8 @@
 <!-- LOVABLE:END -->
 
 ## Application rules
-- Keep AcuShade analysis client-side and explicitly simulated; no image is sent to a server and fixed metrics must never be presented as real diagnoses.
+- Keep the existing simulation client-side and explicitly labeled; only the separate consented AI action sends a photo server-side, and fixed metrics must never be presented as real diagnoses.
 - Keep diagnostic values and export content in a shared browser-safe module so the display, clipboard, and PDF stay consistent.
 - Define clinical visual roles in src/styles.css and use the shared Button for dashboard actions to maintain consistent presentation.
+- AI shade estimation uses a client-safe server-function declaration and server-only gateway helpers; return uncalibrated confidence and image evidence without inventing CIELAB measurements.
+- Store only terminal provider access blocks, never clinical photos or estimates, in the server-only gateway state table; no automated AI retries run.
