@@ -1,4 +1,6 @@
 # AcuShade
+- [x] Check whether the Try sample tooth actually reads as 2M2.
+- [x] Make the three reference patches separate squares in the Try sample photo and preview.
 - [x] Improve the reference card clarity and use the updated photo for Try sample.
 - [x] Add secure AI Gateway photo estimation with confidence and evidence.
 - [x] Keep AI estimates separate from simulated measurements and update exports.
