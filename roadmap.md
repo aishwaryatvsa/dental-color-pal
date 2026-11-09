@@ -1,4 +1,5 @@
 # AcuShade
+- [x] Improve the reference card clarity and use the updated photo for Try sample.
 - [x] Add secure AI Gateway photo estimation with confidence and evidence.
 - [x] Keep AI estimates separate from simulated measurements and update exports.
 - [x] Verify live AI upload, invalid images, and report actions.
