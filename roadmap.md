@@ -1,5 +1,5 @@
 # AcuShade
-- [ ] Add and verify separate sample pixel measurements and optional ΔE against clinician-provided reference values.
+- [x] Add and verify separate sample pixel measurements and optional ΔE against clinician-provided reference values.
 - [x] Create a generated 2M2-like demo with the same card and use it for Try sample, explicitly labeled as unverified.
 - [x] Check whether the Try sample tooth actually reads as 2M2.
 - [x] Make the three reference patches separate squares in the Try sample photo and preview.
