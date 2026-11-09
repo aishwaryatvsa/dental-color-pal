@@ -15,3 +15,4 @@
 - Define clinical visual roles in src/styles.css and use the shared Button for dashboard actions to maintain consistent presentation.
 - AI shade estimation uses a client-safe server-function declaration and server-only gateway helpers; return uncalibrated confidence and image evidence without inventing CIELAB measurements.
 - Store only terminal provider access blocks, never clinical photos or estimates, in the server-only gateway state table; no automated AI retries run.
+- Keep sample pixel color conversion and Euclidean comparison in a browser-safe module using colorjs.io; assume sRGB/D65 explicitly and require supplied reference measurements so image metrics cannot masquerade as certified shade validation.
