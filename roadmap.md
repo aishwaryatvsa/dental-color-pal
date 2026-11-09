@@ -1,4 +1,5 @@
 # AcuShade
+- [ ] Create a generated 2M2-like demo with the same card and use it for Try sample, explicitly labeled as unverified.
 - [x] Check whether the Try sample tooth actually reads as 2M2.
 - [x] Make the three reference patches separate squares in the Try sample photo and preview.
 - [x] Improve the reference card clarity and use the updated photo for Try sample.
