@@ -80,7 +80,7 @@
 .privacy-line { display:flex; justify-content:center; gap:6px; align-items:center; font-size:10px; color:var(--muted-foreground); margin-top:15px; }
 .reference-example { display:flex; gap:15px; align-items:center; padding-top:20px; margin-top:20px; border-top:1px solid var(--border); }
 .sample-thumb-frame { position:relative; width:104px; height:78px; overflow:hidden; border:1px solid var(--border); border-radius:5px; flex-shrink:0; }
-.sample-thumb { position:absolute; width:600px; max-width:none; height:400px; left:calc(50% - 545px); top:calc(50% - 88px); }
+.sample-thumb { position:absolute; width:1200px; max-width:none; height:800px; left:calc(50% - 1090px); top:calc(50% - 180px); }
 .reference-text { flex:1; min-width:0; }
 .reference-text h3 { font-size:11px; font-weight:700; margin:0 0 5px; }
 .reference-text p { font-size:10px; color:var(--muted-foreground); margin:0; line-height:1.6; }
