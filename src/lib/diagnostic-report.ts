@@ -2,11 +2,12 @@ import { estimateReportText, type ShadeEstimate } from './shade-estimate';
 
 export const diagnostic = { shade: '2M2', deltaE: 2.15, L: 78.42, a: 1.86, b: 18.73 };
 
-export function diagnosticText(fileName: string) {
-  return `AcuShade — SIMULATED DIAGNOSTIC REPORT\nImage: ${fileName}\nVITA 3D-MASTER shade: ${diagnostic.shade}\nDelta E: ${diagnostic.deltaE}\nCIELAB: L* ${diagnostic.L}, a* ${diagnostic.a}, b* ${diagnostic.b}\nReference anchor: 15 mm\nDemonstration only. Values and ROI annotations are simulated, not derived from the image. Not for clinical decision-making.`;
+export function diagnosticText(fileName: string, lab?: [number, number, number] | null) {
+  const labLine = lab ? `Measured CIELAB (photo pixels, sRGB/D65, uncalibrated): L* ${lab[0].toFixed(2)}, a* ${lab[1].toFixed(2)}, b* ${lab[2].toFixed(2)}` : 'Measured CIELAB: not available for this image';
+  return `AcuShade — SHADE CALCULATION REPORT\nImage: ${fileName}\nVITA 3D-MASTER shade (simulated): ${diagnostic.shade}\nDelta E (simulated): ${diagnostic.deltaE}\n${labLine}\nReference anchor: 15 mm\nShade and Delta E are simulated presets. CIELAB values are measured from photo pixels without calibration. Not for clinical decision-making.`;
 }
 
-export async function downloadReport(fileName: string, estimate?: ShadeEstimate) {
+export async function downloadReport(fileName: string, estimate?: ShadeEstimate, lab?: [number, number, number] | null) {
   const { jsPDF } = await import('jspdf');
   const pdf = new jsPDF();
   pdf.setFontSize(26);
@@ -16,9 +17,9 @@ export async function downloadReport(fileName: string, estimate?: ShadeEstimate)
   pdf.setLineWidth(0.3);
   pdf.line(20, 42, 190, 42);
   pdf.setFontSize(17);
-  pdf.text(estimate ? 'AI shade estimate - not validated' : 'Simulated clinical report', 20, 57);
+  pdf.text(estimate ? 'AI shade estimate - not validated' : 'Shade calculation report', 20, 57);
   pdf.setFontSize(11);
-  const text = estimate ? estimateReportText(fileName,estimate) : diagnosticText(fileName).replace('AcuShade — SIMULATED DIAGNOSTIC REPORT\n', '');
+  const text = estimate ? estimateReportText(fileName,estimate) : diagnosticText(fileName, lab).replace('AcuShade — SHADE CALCULATION REPORT\n', '');
   const lines = pdf.splitTextToSize(text, 168) as string[];
   let y = 72;
   for (const line of lines) { if (y > 275) { pdf.addPage(); y = 22; } pdf.text(line,20,y); y += 6; }
