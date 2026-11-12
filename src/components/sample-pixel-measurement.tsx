@@ -38,7 +38,7 @@ export function SamplePixelMeasurement({ photo }: { photo: string }) {
   const target = parseReference(reference);
   const distance = lab && target ? deltaEab(lab, target) : null;
   return <section className="panel mb-6" aria-labelledby="pixel-heading">
-    <div className="panel-heading"><h2 id="pixel-heading" className="section-title"><ScanLine size={17}/>Sample pixel measurement</h2><span className="text-[10px] text-muted-foreground">Not clinical</span></div>
+    <div className="panel-heading"><h2 id="pixel-heading" className="section-title"><ScanLine size={17}/>Sample pixel measurement</h2></div>
     <div className="panel-body">
       <canvas ref={canvas} className="w-full rounded-md" aria-label="Sample photograph with the measured enamel region outlined"/>
       <p className="mt-2 text-[11px] text-muted-foreground">Outlined enamel region · median pixel color · sRGB → CIELAB (D65)</p>

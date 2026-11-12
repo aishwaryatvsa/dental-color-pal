@@ -1,4 +1,5 @@
 # AcuShade
+- [x] Replace "2M2-like" and "Not clinical" labels with "Synthetic model of 2M2 shade" and "Sample pixel measurement".
 - [x] Add and verify separate sample pixel measurements and optional ΔE against clinician-provided reference values.
 - [x] Create a generated 2M2-like demo with the same card and use it for Try sample, explicitly labeled as unverified.
 - [x] Check whether the Try sample tooth actually reads as 2M2.
