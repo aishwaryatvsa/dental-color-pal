@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Application rules
+- Video-sharing QR codes target a dedicated player route rather than a raw media URL, so mobile browsers load media within a normal page.
 - Keep the existing simulation client-side and explicitly labeled; only the separate consented AI action sends a photo server-side, and fixed metrics must never be presented as real diagnoses.
 - Keep diagnostic values and export content in a shared browser-safe module so the display, clipboard, and PDF stay consistent.
 - Define clinical visual roles in src/styles.css and use the shared Button for dashboard actions to maintain consistent presentation.

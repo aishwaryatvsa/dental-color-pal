@@ -1,4 +1,6 @@
 # AcuShade
+- [x] Add a dedicated video player page and replacement QR; verify playback on desktop and phone-sized screens.
+- [ ] Publish the video player page so the replacement QR works publicly (awaiting publishing approval).
 - [x] Rename the sample wording everywhere to "Synthetic 2M2 model · generated demo".
 - [x] Replace "2M2-like" and "Not clinical" labels with "Synthetic model of 2M2 shade" and "Sample pixel measurement".
 - [x] Add and verify separate sample pixel measurements and optional ΔE against clinician-provided reference values.
