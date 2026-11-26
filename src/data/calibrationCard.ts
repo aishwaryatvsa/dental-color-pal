@@ -15,6 +15,9 @@ export const CALIBRATION_CARD = {
   fiducial: { type: 'Micro-QR', version: 'M4', modules: 17 },
   /** Target scale after perspective homography. */
   mmPerPixel: 0.1,
+  /** Card is read long side vertical (20 mm wide x 32 mm tall) with the Micro-QR at the top.
+   *  The anchor is the white patch centre measured from the card's top-left corner. */
+  layout: { rectWidthMm: 20, rectHeightMm: 32, anchorMm: { x: 10, y: 13 }, patchSizeMm: 5, sampleFraction: 0.5 },
   /** Patch offsets are in mm from the Micro-QR anchor. */
   patches: [
     { id: 'white', label: 'White', xMm: 0, yMm: 0, targetLab: { L: 100.0, a: 0.0, b: 0.0 }, targetRgb: { r: 255, g: 255, b: 255 } },
