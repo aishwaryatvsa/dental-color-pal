@@ -108,3 +108,30 @@ export function sampleAt(ctx: CanvasRenderingContext2D, cx: number, cy: number, 
   const size = Math.max(1, Math.round(radius * 2));
   return medianLab(ctx.getImageData(x, y, Math.min(size, ctx.canvas.width - x), Math.min(size, ctx.canvas.height - y)).data);
 }
+
+export type Gain = { gain: [number, number, number]; offset: [number, number, number] };
+
+/** Per-channel linear-RGB fit from sampled card patches to their reference values. One patch: gain only; two or more: least-squares gain + offset. */
+export function patchCorrection(pairs: { seen: Lab; target: Lab }[]): Gain {
+  if (!pairs.length) throw new Error('Sample at least one calibration patch.');
+  const seen = pairs.map(p => labToSrgb(p.seen).map(v => toLinear(Math.max(0, v))));
+  const target = pairs.map(p => labToSrgb(p.target).map(v => toLinear(Math.max(0, v))));
+  const gain = [0, 0, 0] as [number, number, number], offset = [0, 0, 0] as [number, number, number];
+  for (let c = 0; c < 3; c++) {
+    const xs = seen.map(s => s[c] ?? 0), ys = target.map(t => t[c] ?? 0);
+    const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+    const vx = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+    if (n >= 2 && vx > 1e-6) {
+      gain[c] = xs.reduce((a, x, i) => a + (x - mx) * ((ys[i] ?? 0) - my), 0) / vx; offset[c] = my - (gain[c] ?? 0) * mx;
+    } else {
+      if (mx <= 0.001) throw new Error('Sample a lighter patch (white or gray) to calibrate.');
+      gain[c] = my / mx;
+    }
+  }
+  return { gain, offset };
+}
+
+export function applyPatchCorrection(lab: Lab, { gain, offset }: Gain): Lab {
+  const rgb = labToSrgb(lab).map((v, i) => Math.min(1, Math.max(0, toGamma(Math.max(0, toLinear(Math.max(0, v)) * gain[i]! + offset[i]!)))));
+  return rgbToLabD65([rgb[0]! * 255, rgb[1]! * 255, rgb[2]! * 255]);
+}

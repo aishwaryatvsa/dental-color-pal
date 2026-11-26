@@ -27,3 +27,18 @@ describe('published VITA 3D-MASTER table', () => {
     expect(findClosestVita3DShades({ L: 89.6, a: -0.1, b: 7.1 }, { includeBleached: false })[0]?.isBleached).toBe(false);
   });
 });
+
+import { applyPatchCorrection, patchCorrection } from '@/lib/pixel-measurement';
+import { CALIBRATION_CARD, defaultPatchLab } from '@/data/calibrationCard';
+describe('calibration card', () => {
+  it('defaults to the card spec: white L 100, gray18 L 53.4, black L 0', () => {
+    const d = defaultPatchLab();
+    expect(d.white).toEqual([100, 0, 0]); expect(d.gray18).toEqual([53.4, 0, 0]); expect(d.black).toEqual([0, 0, 0]);
+    expect(CALIBRATION_CARD.widthMm).toBe(32); expect(CALIBRATION_CARD.heightMm).toBe(20); expect(CALIBRATION_CARD.mmPerPixel).toBe(0.1);
+  });
+  it('three-patch correction removes a warm cast from the gray patch', () => {
+    const fit = patchCorrection([{ seen: [92, 2, 6], target: [100, 0, 0] }, { seen: [50, 3, 8], target: [53.4, 0, 0] }, { seen: [8, 1, 2], target: [0, 0, 0] }]);
+    const g = applyPatchCorrection([50, 3, 8], fit);
+    expect(Math.abs(g[0] - 53.4)).toBeLessThan(3); expect(Math.abs(g[2])).toBeLessThan(4);
+  });
+});
