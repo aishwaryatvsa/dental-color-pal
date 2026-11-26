@@ -1,4 +1,5 @@
 # AcuShade
+- [x] Add measured shade matching: tap tooth + gray patch, gray-card correction, ΔE00 against a user-supplied shade table.
 - [x] Add a dedicated video player page and replacement QR; verify playback on desktop and phone-sized screens.
 - [x] Request publishing of the video player page for the replacement QR (deployment scheduled; public completion not yet verified).
 - [x] Rename the sample wording everywhere to "Synthetic 2M2 model · generated demo".

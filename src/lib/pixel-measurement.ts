@@ -58,3 +58,53 @@ export function parseReference(values: string[]): Lab | null {
   if (![L, a, b].every(Number.isFinite) || L < 0 || L > 100 || Math.abs(a) > 128 || Math.abs(b) > 128) return null;
   return [L, a, b];
 }
+export type ShadeReference = { shade: string; lab: Lab };
+export type ShadeMatch = { shade: string; deltaE00: number };
+
+const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const toGamma = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+
+export function labToSrgb(lab: Lab): [number, number, number] {
+  const c = new Color('lab-d65', lab).to('srgb').coords;
+  return [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0];
+}
+
+/** Per-channel gain in linear RGB that maps the photographed gray patch onto its measured reference value. */
+export function grayCorrection(photoGray: Lab, referenceGray: Lab): [number, number, number] {
+  const seen = labToSrgb(photoGray).map(toLinear);
+  const target = labToSrgb(referenceGray).map(toLinear);
+  return [0, 1, 2].map(i => { const s = seen[i] ?? 0; if (s <= 0.001) throw new Error('Gray patch is too dark to calibrate.'); return (target[i] ?? 0) / s; }) as [number, number, number];
+}
+
+export function applyCorrection(lab: Lab, gain: [number, number, number]): Lab {
+  const rgb = labToSrgb(lab).map((v, i) => Math.min(1, Math.max(0, toGamma(toLinear(Math.max(0, v)) * gain[i]!))));
+  return rgbToLabD65([rgb[0]! * 255, rgb[1]! * 255, rgb[2]! * 255]);
+}
+
+export function deltaE00(a: Lab, b: Lab): number {
+  return new Color('lab-d65', a).deltaE(new Color('lab-d65', b), '2000');
+}
+
+export function rankShades(measured: Lab, library: ShadeReference[]): ShadeMatch[] {
+  return library.map(r => ({ shade: r.shade, deltaE00: deltaE00(measured, r.lab) })).sort((x, y) => x.deltaE00 - y.deltaE00);
+}
+
+/** Parses lines like "2M2, 78.4, 1.9, 18.7". Returns null on any invalid line. */
+export function parseShadeLibrary(text: string): ShadeReference[] | null {
+  const rows = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!rows.length) return null;
+  const out: ShadeReference[] = [];
+  for (const row of rows) {
+    const [shade, ...rest] = row.split(/[,;\t]/).map(s => s.trim());
+    const lab = parseReference(rest);
+    if (!shade || !lab) return null;
+    out.push({ shade: shade.toUpperCase(), lab });
+  }
+  return out;
+}
+
+export function sampleAt(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: number): Lab {
+  const x = Math.max(0, Math.round(cx - radius)), y = Math.max(0, Math.round(cy - radius));
+  const size = Math.max(1, Math.round(radius * 2));
+  return medianLab(ctx.getImageData(x, y, Math.min(size, ctx.canvas.width - x), Math.min(size, ctx.canvas.height - y)).data);
+}
