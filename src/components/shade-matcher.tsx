@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Crosshair } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { VITA_3D_MASTER_29 } from '@/data/vita3dMaster';
 import { applyCorrection, grayCorrection, parseReference, parseShadeLibrary, rankShades, sampleAt, type Lab } from '@/lib/pixel-measurement';
 
 const LIB_KEY = 'acushade.shadeLibrary';
@@ -82,7 +83,8 @@ export function ShadeMatcher({ photo }: { photo: string }) {
       <label className="mt-4 block text-xs font-bold">Shade table · one line per tab: shade, L*, a*, b*
         <textarea aria-label="Shade table" rows={5} value={libraryText} onChange={e => setLibraryText(e.target.value)} placeholder={'1M1, 0, 0, 0\n2M2, 0, 0, 0'} className="mt-2 w-full rounded-md border bg-background p-2 font-mono text-[11px] font-normal text-foreground"/>
       </label>
-      <p className="text-[10px] text-muted-foreground">{library ? `${library.length} shades loaded · saved in this browser` : libraryText.trim() ? 'A line is invalid — check the format.' : 'No values preloaded. Use your own spectrophotometer readings.'}</p>
+      <Button size="sm" variant="outline" className="mt-1" onClick={() => setLibraryText(VITA_3D_MASTER_29.map(v => `${v.code}, ${v.L}, ${v.a}, ${v.b}`).join('\n'))}>Load published values (Budde et al. 2024, 29 shades)</Button>
+      <p className="mt-2 text-[10px] text-muted-foreground">{library ? `${library.length} shades loaded · saved in this browser` : libraryText.trim() ? 'A line is invalid — check the format.' : 'No values preloaded. Use your own spectrophotometer readings.'}</p>
       <div aria-live="polite">
         {calibError && <p role="alert" className="mt-3 text-xs text-destructive">{calibError}</p>}
         {best ? <>

@@ -1,4 +1,5 @@
 # AcuShade
+- [x] Add the published 29-shade VITA 3D-MASTER table (Budde et al. 2024) with a load button in the matcher.
 - [x] Add measured shade matching: tap tooth + gray patch, gray-card correction, ΔE00 against a user-supplied shade table.
 - [x] Add a dedicated video player page and replacement QR; verify playback on desktop and phone-sized screens.
 - [x] Request publishing of the video player page for the replacement QR (deployment scheduled; public completion not yet verified).
