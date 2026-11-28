@@ -135,3 +135,9 @@ export function applyPatchCorrection(lab: Lab, { gain, offset }: Gain): Lab {
   const rgb = labToSrgb(lab).map((v, i) => Math.min(1, Math.max(0, toGamma(Math.max(0, toLinear(Math.max(0, v)) * gain[i]! + offset[i]!)))));
   return rgbToLabD65([rgb[0]! * 255, rgb[1]! * 255, rgb[2]! * 255]);
 }
+
+/** sRGB 0-255 (D65) expected for a target L*a*b*, plus linear-light reflectance per channel. */
+export function expectedSrgb(lab: Lab): { rgb: [number, number, number]; linear: [number, number, number] } {
+  const c = labToSrgb(lab).map(v => Math.min(1, Math.max(0, v)));
+  return { rgb: c.map(v => Math.round(v * 255)) as [number, number, number], linear: c.map(toLinear) as [number, number, number] };
+}

@@ -42,3 +42,12 @@ describe('calibration card', () => {
     expect(Math.abs(g[0] - 53.4)).toBeLessThan(3); expect(Math.abs(g[2])).toBeLessThan(4);
   });
 });
+
+import { expectedSrgb } from '@/lib/pixel-measurement';
+describe('gray patch target', () => {
+  it('18% gray defaults to L* 53.4 and derives its sRGB from that, not 118', () => {
+    expect(defaultPatchLab().gray18).toEqual([53.4, 0, 0]);
+    const { rgb, linear } = expectedSrgb([53.4, 0, 0]);
+    expect(rgb).toEqual([127, 127, 127]); expect(linear[1]).toBeCloseTo(0.214, 2);
+  });
+});

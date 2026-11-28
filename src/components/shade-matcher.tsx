@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { VITA_3D_MASTER_29 } from '@/data/vita3dMaster';
 import { CALIBRATION_CARD, defaultPatchLab, type PatchId } from '@/data/calibrationCard';
 import { detectCard, patchesLookValid, project, rectToImage, RECT_H, RECT_W, samplePatches, type Quad } from '@/lib/card-detection';
-import { applyPatchCorrection, patchCorrection, parseReference, parseShadeLibrary, rankShades, sampleAt, type Lab } from '@/lib/pixel-measurement';
+import { decodeMarker, type MarkerDecode } from '@/lib/marker-decode';
+import { expectedSrgb, applyPatchCorrection, patchCorrection, parseReference, parseShadeLibrary, rankShades, sampleAt, type Lab } from '@/lib/pixel-measurement';
 
 const LIB_KEY = 'acushade.shadeLibrary';
 const CARD_KEY = 'acushade.cardPatches';
@@ -22,6 +23,7 @@ export function ShadeMatcher({ photo }: { photo: string }) {
   const [status, setStatus] = useState<Status>('detecting');
   const [warn, setWarn] = useState('');
   const drag = useRef<number | null>(null);
+  const [marker, setMarker] = useState<MarkerDecode | null>(null);
   const [libraryText, setLibraryText] = useState('');
   const [card, setCard] = useState<Record<PatchId, string[]>>(toText);
   const [error, setError] = useState('');
@@ -34,7 +36,7 @@ export function ShadeMatcher({ photo }: { photo: string }) {
   useEffect(() => { localStorage.setItem(CARD_KEY, JSON.stringify(card)); }, [card]);
 
   useEffect(() => {
-    setPoints({}); setError(''); setMode('tooth'); setQuad(null); setWarn('');
+    setPoints({}); setError(''); setMode('tooth'); setQuad(null); setWarn(''); setMarker(null);
     const image = new Image();
     image.onload = () => {
       const c = canvas.current, ctx = c?.getContext('2d', { willReadFrequently: true });
@@ -48,6 +50,7 @@ export function ShadeMatcher({ photo }: { photo: string }) {
         let d = null; try { d = detectCard(img); } catch { d = null; }
         if (!d || performance.now() - t0 > 2500) { setStatus('failed'); setQuad(null); return; }
         setQuad(d.quad); setStatus('found');
+        void decodeMarker(img, d.quad).then(m => { setMarker(m); if (m.status === 'decoded') console.info('QR payload decoded', m.format, m.text); });
         setPoints(p => ({ ...p, ...Object.fromEntries(d.samples.map(x => [x.id, { x: x.center.x, y: x.center.y, lab: x.lab, r: x.radius }])) }));
       }, 30);
     };
@@ -139,6 +142,7 @@ export function ShadeMatcher({ photo }: { photo: string }) {
         {status === 'detecting' && 'Looking for the calibration card…'}
         {status === 'found' && '✓ Card detected · white, 18% gray and black sampled automatically. Check the outline and circles line up.'}
         {status === 'failed' && <span className="text-destructive">Card not detected automatically. Use Adjust Corners or tap the patches manually below.</span>}
+        {marker && <span className="ml-1">{marker.status === 'decoded' ? <span className="status-badge ml-1">QR payload decoded · {marker.text.slice(0, 40)}</span> : <span className="text-muted-foreground"> · Payload not read ({marker.reason}); using geometric marker anchor.</span>}</span>}
         {status === 'manual' && 'Manual calibration · drag the corner dots onto the card corners, or tap each patch.'}
       </div>
       <div className="flex flex-wrap gap-2">
@@ -152,7 +156,7 @@ export function ShadeMatcher({ photo }: { photo: string }) {
       {warn && <p role="alert" className="mt-2 text-[11px] text-destructive">{warn}</p>}
       {error && <p role="alert" className="mt-3 text-xs text-destructive">{error}</p>}
       <fieldset className="mt-4"><legend className="text-xs font-bold">Calibration settings · {CALIBRATION_CARD.widthMm}×{CALIBRATION_CARD.heightMm} mm card, {CALIBRATION_CARD.fiducial.type} {CALIBRATION_CARD.fiducial.version}</legend>
-        {CALIBRATION_CARD.patches.map(p => <div key={p.id} className="mt-3"><div className="text-[11px] font-semibold">{p.label}{points[p.id] ? ` · ${points[p.id]!.r ? 'auto-' : ''}sampled L* ${points[p.id]!.lab[0].toFixed(1)}, a* ${points[p.id]!.lab[1].toFixed(1)}, b* ${points[p.id]!.lab[2].toFixed(1)}` : ''}</div><div className="mt-1 grid grid-cols-3 gap-3">{['L*', 'a*', 'b*'].map((l, i) => <label key={l} className="text-[11px] text-muted-foreground">{l}<input aria-label={`${p.label} ${l}`} type="number" step="any" value={card[p.id][i]} onChange={e => setCard(c => ({ ...c, [p.id]: c[p.id].map((v, j) => j === i ? e.target.value : v) }))} className="mt-1 h-9 w-full min-w-0 rounded-md border bg-background px-2 text-foreground"/></label>)}</div></div>)}
+        {CALIBRATION_CARD.patches.map(p => <div key={p.id} className="mt-3"><div className="text-[11px] font-semibold">{p.label}{refs[p.id] ? ` · expected sRGB ${expectedSrgb(refs[p.id]!).rgb.join(', ')}` : ''}{points[p.id] ? ` · ${points[p.id]!.r ? 'auto-' : ''}sampled L* ${points[p.id]!.lab[0].toFixed(1)}, a* ${points[p.id]!.lab[1].toFixed(1)}, b* ${points[p.id]!.lab[2].toFixed(1)}` : ''}</div><div className="mt-1 grid grid-cols-3 gap-3">{['L*', 'a*', 'b*'].map((l, i) => <label key={l} className="text-[11px] text-muted-foreground">{l}<input aria-label={`${p.label} ${l}`} type="number" step="any" value={card[p.id][i]} onChange={e => setCard(c => ({ ...c, [p.id]: c[p.id].map((v, j) => j === i ? e.target.value : v) }))} className="mt-1 h-9 w-full min-w-0 rounded-md border bg-background px-2 text-foreground"/></label>)}</div></div>)}
         <Button size="sm" variant="outline" className="mt-3" onClick={() => setCard(toText())}>Reset to Card Spec Defaults</Button>
       </fieldset>
       <label className="mt-4 block text-xs font-bold">Shade table · one line per tab: shade, L*, a*, b*
