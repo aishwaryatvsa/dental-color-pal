@@ -1,4 +1,5 @@
 # AcuShade
+- [x] Auto-detect the calibration card (homography to 0.1 mm/px), auto-sample patches, overlay, and Adjust Corners / Tap Patches fallback.
 - [x] Add calibration card config (32×20 mm, Micro-QR M4, white/gray18/black spec defaults), editable settings with reset, and three-patch sampling.
 - [x] Add the published 29-shade VITA 3D-MASTER table (Budde et al. 2024) with a load button in the matcher.
 - [x] Add measured shade matching: tap tooth + gray patch, gray-card correction, ΔE00 against a user-supplied shade table.
